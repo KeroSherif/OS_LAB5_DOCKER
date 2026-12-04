@@ -26,8 +26,11 @@ services:
       DB_NAME: user_db
     ports:  
       - "3000:3000"
+    volumes:
+      - /home/kerolos-sherif/Downloads/export:/app/data
     depends_on:   
-      - db
+      db:
+        condition: service_healthy
     networks:
       - app_network
   frontend:
