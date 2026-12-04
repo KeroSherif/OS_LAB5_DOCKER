@@ -1,0 +1,46 @@
+services:
+  db:
+    build: ./db
+    container_name: lab5-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: user_db
+      MYSQL_USER: lab5user
+      MYSQL_PASSWORD: lab5password
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    container_name: lab5-backend
+    environment:
+      DB_HOST: db
+      DB_USER: lab5user
+      DB_PASSWORD: lab5password
+      DB_NAME: user_db
+    ports:  
+      - "3000:3000"
+    depends_on:   
+      - db
+    networks:
+      - app_network
+  frontend:
+    build: ./frontend
+    container_name: lab5-frontend 
+    ports:
+      - "5173:5173"   
+    depends_on:   
+      - backend 
+    networks:
+      - app_network
+volumes:
+  db_data:
+networks: 
+  app_network:
+    driver: bridge
